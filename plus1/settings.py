@@ -15,18 +15,31 @@ import os
 from datetime import timedelta
 from dotenv import load_dotenv, find_dotenv
 
+# Load .env file
 load_dotenv(find_dotenv())
 
+import os, sys
+from dotenv import find_dotenv
+
+env_path = find_dotenv()
+print(f"→ Использую файл .env: {env_path or 'НЕ НАЙДЕН'}", file=sys.stderr)
+print(f"→ Переменная BIOPORTAL_API_KEY = {os.getenv('BIOPORTAL_API_KEY')}", file=sys.stderr)
+
+# Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-lnq!e%no=tmyf5o9%_w-i$&=!*l$+tuqmj)87_pd3z-f9)hl5^')
+# Security
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-default-key')
+DEBUG = os.getenv('DJANGO_DEBUG', 'False') == 'True'
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',') if os.getenv('ALLOWED_HOSTS') else []
 
-DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
+BIOPORTAL_API_KEY = os.getenv('BIOPORTAL_API_KEY')
+BIOPORTAL_BASE_URL = os.getenv(
+    'BIOPORTAL_BASE_URL',
+    'https://data.bioontology.org'  
+)
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",") if os.getenv("ALLOWED_HOSTS") else []
-
-
-
+# Applications
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -41,15 +54,16 @@ INSTALLED_APPS = [
     'accounts',
     'clinics',
     'scheduling',
-    'recommendations',
     'encounters',
     'events',
     'rules',
-    'diagnosis', 
+    'diagnosis',
 ]
 
-AUTH_USER_MODEL = "accounts.User"
+# Custom user model
+AUTH_USER_MODEL = 'accounts.User'
 
+# REST framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -65,7 +79,8 @@ REST_FRAMEWORK = {
     ],
 }
 
-tSIMPLE_JWT = {
+# Simple JWT settings (corrected key)
+SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'ROTATE_REFRESH_TOKENS': False,
@@ -73,6 +88,7 @@ tSIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
+# Middleware
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -83,8 +99,11 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# URLs and WSGI
 ROOT_URLCONF = 'plus1.urls'
+WSGI_APPLICATION = 'plus1.wsgi.application'
 
+# Templates
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -101,8 +120,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'plus1.wsgi.application'
-
+# Database
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -114,29 +132,26 @@ DATABASES = {
     }
 }
 
+# Password validation
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# Internationalization
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
-STATIC_URL = 'static/'
+# Static files
+STATIC_URL = '/static/'
 
+# Media files (for file uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
