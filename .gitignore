@@ -1,25 +1,14 @@
 # Виртуальное окружение
 venv/
-.env
+.venv/
+env/
 
-# Python-байткод и кэш
+# Django-артефакты
 __pycache__/
 *.py[cod]
-*$py.class
 
-# Логи и локальные базы
+# Медиа, файлы загрузок, БД
+media/
+uploads/
+*.sqlite3
 *.log
-db.sqlite3
-
-# Файлы IDE
-.vscode/
-.idea/
-
-# Конфигурация (если у вас есть локальные версии)
-settings_local.py
-
-# Опережающие файлы сборки статики (если вы используете collectstatic)
-staticfiles/
-
-# MacOS
-.DS_Store
