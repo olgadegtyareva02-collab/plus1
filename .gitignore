@@ -1,0 +1,25 @@
+# Виртуальное окружение
+venv/
+.env
+
+# Python-байткод и кэш
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Логи и локальные базы
+*.log
+db.sqlite3
+
+# Файлы IDE
+.vscode/
+.idea/
+
+# Конфигурация (если у вас есть локальные версии)
+settings_local.py
+
+# Опережающие файлы сборки статики (если вы используете collectstatic)
+staticfiles/
+
+# MacOS
+.DS_Store
