@@ -1,25 +1,35 @@
-from django.shortcuts import render
+# diagnosis/views.py
 
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework import status
 
-from rules.engine import RuleEngine
+from recommendations.utils import load_recommendations
 
 class DiagnosisSuggest(APIView):
     """
     POST /diagnosis/suggest/
-    Тело: { "anamnesis": "<текст анамнеза>" }
-    Ответ: { "suggestions": ["I10", "J45", ...] }
+    Ожидает JSON вроде {"icd10_code": "I10"}
+    Возвращает рекомендации по этому коду.
     """
-    permission_classes = [IsAuthenticated]
-
     def post(self, request):
-        text = request.data.get("anamnesis", "")
-        if not text:
+        code = request.data.get("icd10_code")
+        if not code:
             return Response(
-                {"detail": "Введите текст анамнеза в поле 'anamnesis'"},
-                status=400
+                {"detail": "Не указан icd10_code"}, 
+                status=status.HTTP_400_BAD_REQUEST
             )
-        codes = RuleEngine.suggest_diagnoses(text)
-        return Response({"suggestions": codes})
+
+        all_recs = load_recommendations()  # загружаем список словарей из JSON
+        # ищем запись, где поле "icd10_code" == code
+        match = next((r for r in all_recs if r.get("icd10_code") == code), None)
+        if not match:
+            return Response(
+                {"detail": f"Рекомендации для кода {code} не найдены"}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # из найденного словаря убираем поле "triggers", оставляем остальное
+        match.pop("triggers", None)
+
+        return Response(match)

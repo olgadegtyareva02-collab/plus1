@@ -1,3 +1,5 @@
+# encounters/admin.py
+
 from django.contrib import admin
 from .models import (
     Encounter,
@@ -9,39 +11,49 @@ from .models import (
     MedicalAssignment,
 )
 
+
+class EncounterDiagnosisInline(admin.TabularInline):
+    model = EncounterDiagnosis
+    extra = 0
+    readonly_fields = ("code", "desc", "confirmed")
+    can_delete = False
+
+
 @admin.register(Encounter)
 class EncounterAdmin(admin.ModelAdmin):
-    list_display = ("id", "patient", "health_worker", "clinic", "status", "datetime")
-    list_filter = ("clinic", "status", "datetime")
-    search_fields = ("patient__email", "health_worker__user__email", "trace_id")
+    list_display = ("id", "patient", "health_worker", "clinic", "datetime", "status")
+    list_filter = ("status", "clinic")
+    search_fields = ("patient__username", "health_worker__user__username")
+    readonly_fields = ("symptom_triggers",)
+    inlines = [EncounterDiagnosisInline]
+
 
 @admin.register(PrimaryExamination)
 class PrimaryExaminationAdmin(admin.ModelAdmin):
     list_display = ("encounter", "temperature", "blood_pressure", "heart_rate")
-    search_fields = ("encounter__id",)
+
 
 @admin.register(EncounterDiagnosis)
 class EncounterDiagnosisAdmin(admin.ModelAdmin):
     list_display = ("encounter", "code", "desc", "confirmed")
     list_filter = ("confirmed",)
-    search_fields = ("code", "desc")
+
 
 @admin.register(EncounterInstrumental)
 class EncounterInstrumentalAdmin(admin.ModelAdmin):
     list_display = ("encounter", "code", "label")
-    search_fields = ("code", "label")
+
 
 @admin.register(EncounterSpecialistReferral)
 class EncounterSpecialistReferralAdmin(admin.ModelAdmin):
     list_display = ("encounter", "code", "label")
-    search_fields = ("code", "label")
+
 
 @admin.register(EncounterTreatment)
 class EncounterTreatmentAdmin(admin.ModelAdmin):
-    list_display = ("encounter", "code", "label")
-    search_fields = ("code", "label")
+    list_display = ("encounter", "code", "label", "comment")
+
 
 @admin.register(MedicalAssignment)
 class MedicalAssignmentAdmin(admin.ModelAdmin):
-    list_display = ("encounter",)
-    search_fields = ("encounter__id",)
+    list_display = ("encounter", "description")

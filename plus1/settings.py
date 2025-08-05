@@ -22,22 +22,17 @@ import os, sys
 from dotenv import find_dotenv
 
 env_path = find_dotenv()
-print(f"→ Использую файл .env: {env_path or 'НЕ НАЙДЕН'}", file=sys.stderr)
-print(f"→ Переменная BIOPORTAL_API_KEY = {os.getenv('BIOPORTAL_API_KEY')}", file=sys.stderr)
+
 
 # Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+DATA_DIR = BASE_DIR / 'data'
 
 # Security
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-default-key')
 DEBUG = os.getenv('DJANGO_DEBUG', 'False') == 'True'
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',') if os.getenv('ALLOWED_HOSTS') else []
-
-BIOPORTAL_API_KEY = os.getenv('BIOPORTAL_API_KEY')
-BIOPORTAL_BASE_URL = os.getenv(
-    'BIOPORTAL_BASE_URL',
-    'https://data.bioontology.org'  
-)
 
 # Applications
 INSTALLED_APPS = [
@@ -50,6 +45,7 @@ INSTALLED_APPS = [
 
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
+    'rest_framework.authtoken',
 
     'accounts',
     'clinics',
@@ -58,6 +54,8 @@ INSTALLED_APPS = [
     'events',
     'rules',
     'diagnosis',
+    'recommendations',
+
 ]
 
 # Custom user model
@@ -69,6 +67,7 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
     ],
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',

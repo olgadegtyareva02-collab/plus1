@@ -1,3 +1,5 @@
+# plus1/urls.py
+
 from django.contrib import admin
 from django.urls import path, include
 from django.http import HttpResponse
@@ -29,6 +31,7 @@ router.register(r"investigation-bookings", InvestigationBookingViewSet, basename
 # Файлы результатов исследований
 router.register(r"investigation-results", InvestigationResultFileViewSet, basename="investigation-results")
 
+
 def api_root(request):
     html = """
     <h1>API plus1</h1>
@@ -44,9 +47,11 @@ def api_root(request):
       <li><a href="/investigation-bookings/">Investigation Bookings</a></li>
       <li><a href="/investigation-results/">Investigation Results Files</a></li>
       <li><a href="/diagnosis/suggest/">Diagnosis Suggest</a></li>
+      <li><a href="/api/recommendations/">Recommendations</a></li>
     </ul>
     """
     return HttpResponse(html)
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -56,4 +61,6 @@ urlpatterns = [
     path("api/", api_root, name="api-root"),
     path("api-auth/", include("rest_framework.urls")),
     path("diagnosis/suggest/", DiagnosisSuggest.as_view(), name="diag-suggest"),
+    path("api/recommendations/", include("recommendations.urls")),
+    path("", include(router.urls)),
 ]

@@ -9,15 +9,22 @@ from .models import (
     MedicalAssignment,
 )
 
-
 class EncounterSer(serializers.ModelSerializer):
-    """
-    Сериализатор для модели Encounter.
-    """
+    # Поле для готового диагноза. 
+    # Если вы храните результат диагноза в Encounter.diagnosis, используйте CharField:
+    diagnosis = serializers.CharField(read_only=True)
+
+    # Если диагноз вычисляется методом get_diagnosis(), вместо CharField раскомментируйте:
+    # diagnosis = serializers.SerializerMethodField()
+
     class Meta:
         model = Encounter
         fields = '__all__'
-        read_only_fields = ('id', 'datetime', 'trace_id')
+        read_only_fields = ('id', 'datetime', 'trace_id', 'diagnosis')
+
+    # Если вы используете SerializerMethodField, раскомментируйте этот метод:
+    # def get_diagnosis(self, obj):
+    #     return obj.get_diagnosis()
 
 
 class PrimaryExaminationSer(serializers.ModelSerializer):
